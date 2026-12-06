@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>不只中國人能飛 | PROJECT SKYBOUND</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-deep: #060b19;
+      --panel-bg: rgba(13, 21, 42, 0.85);
+      --border-subtle: rgba(56, 189, 248, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #060b19;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.10), transparent 40%),
+        linear-gradient(180deg, #060b19 0%, #091229 100%);
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+    }
+
+    /* Ticker Animation */
+    @keyframes tickerSlide {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-track {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: tickerSlide 28s linear infinite;
+    }
+
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Canvas Container Sizing Guarantee */
+    #canvasWrapper {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      height: 430px;
+      border-radius: 0.875rem;
+      overflow: hidden;
+      background: #040814;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    @media (max-width: 640px) {
+      #canvasWrapper {
+        min-height: 310px;
+        height: 340px;
+      }
+    }
+
+    #skyCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    /* Hide scrollbar for region bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- Top Header -->
+  <header class="border-b border-sky-500/20 bg-[#060b19]/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Title -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0 mt-0.5 sm:mt-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">不只中國人能飛</h1>
+              <span class="px-2 py-0.5 text-[11px] font-bold tracking-wider uppercase rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                PROJECT SKYBOUND
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              全球多地區立體文明推演 — 切換地理環境，探索各地獨特的飛行文化、空域規則與城市面貌
+            </p>
+          </div>
+        </div>
+
+        <!-- Status & Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="headerStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="headerRegionText" class="text-amber-300 font-semibold">🇹🇼 台北盆地</span>
+            <span class="text-slate-600">|</span>
+            <span id="headerEraText" class="text-sky-300">第 10 年：法規與基建重塑</span>
+          </div>
+
+          <button type="button" id="btnTopShare" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-bold shadow-md shadow-sky-500/25 transition flex items-center gap-1.5">
+            <span>🌐</span> 分享網站
+          </button>
+
+          <button type="button" id="btnTopCopy" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/70 text-xs font-semibold transition flex items-center gap-1.5">
+            <span>🔗</span> 複製連結
+          </button>
+
+          <button type="button" id="btnTopExport" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/70 text-xs font-semibold transition flex items-center gap-1.5">
+            <span>📥</span> 匯出參數
+          </button>
+        </div>
+      </div>
+
+      <!-- Region Selector Bar -->
+      <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-xs font-bold text-slate-400 shrink-0 flex items-center gap-1">
+          <span>🌐</span> 選擇模擬地區：
+        </span>
+        <div id="regionButtonsContainer" class="flex items-center gap-2">
+          <!-- Region pills injected via JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live News Ticker -->
+  <div class="bg-[#09152e] border-b border-sky-500/20 py-2 px-4 overflow-hidden">
+    <div class="max-w-7xl mx-auto flex items-center gap-3">
+      <span class="px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-xs font-bold tracking-wide shrink-0 flex items-center gap-1.5 shadow">
+        <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+        全球空域快報
+      </span>
+      <div class="overflow-hidden relative flex-1">
+        <div id="newsTickerTrack" class="ticker-track text-xs sm:text-sm text-sky-100/90 font-medium">
+          <!-- Ticker items injected via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: 2.5D Interactive City Canvas & Crisis Triggers (7 cols on lg) -->
+      <section class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        <!-- Canvas Top Header & Layer Toggles -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="canvasRegionTitle" class="text-base sm:text-lg font-bold text-white">
+              🇹🇼 台北盆地・垂直天際城
+            </h2>
+            <span id="canvasStatsPill" class="px-2.5 py-0.5 rounded-lg bg-slate-800/90 border border-slate-700 text-xs text-slate-300 font-medium">
+              飛行人口：50% | 最高上限：450m
+            </span>
+          </div>
+
+          <!-- Visual Layer Toggles -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-layer="lanes" class="layer-toggle px-2.5 py-1 rounded-lg text-xs font-semibold border transition bg-sky-500/20 border-sky-400/60 text-sky-200">
+              🛣️ 空中航道與禁飛區
+            </button>
+            <button type="button" data-layer="shields" class="layer-toggle px-2.5 py-1 rounded-lg text-xs font-semibold border transition bg-emerald-500/20 border-emerald-400/60 text-emerald-200">
+              🛡️ 私人領空護盾
+            </button>
+            <button type="button" data-layer="wind" class="layer-toggle px-2.5 py-1 rounded-lg text-xs font-semibold border transition bg-amber-500/20 border-amber-400/60 text-amber-200">
+              💨 地形氣流場
+            </button>
+          </div>
+        </div>
+
+        <!-- 2.5D Simulation Canvas -->
+        <div id="canvasWrapper">
+          <canvas id="skyCanvas" width="800" height="430"></canvas>
+
+          <!-- Telemetry Inspector Card (appears when clicking a flying citizen) -->
+          <div id="telemetryCard" class="hidden absolute top-3 left-3 z-20 w-64 sm:w-72 rounded-xl bg-slate-950/92 border border-sky-400/60 p-3.5 shadow-2xl backdrop-blur-md">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+                <span class="text-xs font-bold text-sky-300">飛行市民即時遙測</span>
+              </div>
+              <button type="button" id="closeTelemetryBtn" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-slate-800">✕</button>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">市民識別碼：</span>
+                <span id="teleId" class="font-mono font-bold text-white">TPE-8842</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">飛行身分：</span>
+                <span id="teleRole" class="font-semibold text-amber-300">一般通勤</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">當前高度：</span>
+                <span id="teleAlt" class="font-mono font-bold text-emerald-300">240 m</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">巡航時速：</span>
+                <span id="teleSpeed" class="font-mono font-bold text-sky-300">68 km/h</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">所屬航線：</span>
+                <span id="teleRoute" class="text-slate-200 truncate max-w-[140px]">忠孝高空快線</span>
+              </div>
+              <div class="pt-1 border-t border-slate-800/80 flex justify-between items-center">
+                <span class="text-slate-400">空域狀態：</span>
+                <span id="teleStatus" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[11px]">合規飛行中</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Crisis Banner Overlay inside Canvas -->
+          <div id="canvasCrisisBanner" class="hidden absolute top-3 right-3 z-10 px-3 py-1.5 rounded-lg bg-rose-950/90 border border-rose-500/70 text-rose-200 text-xs font-bold shadow-lg flex items-center gap-1.5">
+            <span class="animate-bounce">⚠️</span>
+            <span id="canvasCrisisText">午後西北雨與盆地亂流警報</span>
+          </div>
+
+          <!-- Bottom Legend Overlay -->
+          <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800/90 backdrop-blur-sm text-[11px] sm:text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="flex items-center gap-1.5 text-slate-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow shadow-sky-400/60"></span> 一般通勤
+              </span>
+              <span class="flex items-center gap-1.5 text-slate-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow shadow-amber-400/60"></span> 高空快線
+              </span>
+              <span class="flex items-center gap-1.5 text-slate-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow shadow-rose-500/60"></span> 空域巡警
+              </span>
+            </div>
+            <span class="text-amber-300/90 font-medium">💡 點擊飛行市民查看即時遙測</span>
+          </div>
+        </div>
+
+        <!-- Crisis Stress Tests -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1.5">
+              <span>⚡</span> 突發事件壓力測試 (含在地限定事件與全球危機)：
+            </h3>
+            <button type="button" id="btnClearCrisis" class="hidden text-xs text-sky-400 hover:text-sky-300 underline font-medium">
+              解除目前危機
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <!-- Regional Crisis Button -->
+            <button type="button" data-crisis="regional" id="btnCrisisRegional" class="crisis-btn text-left p-3 rounded-xl border border-amber-500/35 bg-amber-950/25 hover:bg-amber-900/35 transition">
+              <div id="regionalCrisisTitle" class="text-xs font-bold text-amber-300">⛈️ 午後西北雨與盆地亂流</div>
+              <div id="regionalCrisisSub" class="text-[11px] text-amber-200/70 mt-0.5">地區限定事件：低空迫降潮</div>
+            </button>
+
+            <!-- Global Solar Storm -->
+            <button type="button" data-crisis="solar" class="crisis-btn text-left p-3 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:bg-slate-800/90 transition">
+              <div class="text-xs font-bold text-sky-300">☀️ 全球太陽磁暴</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">全球事件：高度計與航道干擾</div>
+            </button>
+
+            <!-- Global Rush Hour Gridlock -->
+            <button type="button" data-crisis="gridlock" class="crisis-btn text-left p-3 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:bg-slate-800/90 transition">
+              <div class="text-xs font-bold text-rose-300">🚦 早高峰空中塞車</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">全球事件：商業幹線十萬人懸停</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Simulation Control Console (5 cols on lg) -->
+      <section class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-5">
+        <div class="space-y-5">
+          <!-- Console Header -->
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span>🎛️</span> 飛行文明參數控制台
+            </h2>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20">
+              參數即時同步網址
+            </span>
+          </div>
+
+          <!-- 1. Flight Physiology / Tech Mechanism -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-300">1. 飛行生理機制</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" data-mech="antigrav" class="mech-card text-left p-2.5 rounded-xl border transition bg-sky-500/15 border-sky-400 shadow-md shadow-sky-500/10">
+                <div class="text-xs font-bold text-sky-300">✨ 反重力基因</div>
+                <p class="text-[11px] text-slate-300 mt-1 leading-snug">無聲懸浮、精準停泊、隱私窺視風險高</p>
+              </button>
+
+              <button type="button" data-mech="wings" class="mech-card text-left p-2.5 rounded-xl border transition bg-slate-900/75 border-slate-700/80 hover:border-slate-500">
+                <div class="text-xs font-bold text-emerald-300">🪽 生物羽翼</div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-snug">5m 翼展、善用上升氣流、高熱量消耗</p>
+              </button>
+
+              <button type="button" data-mech="thruster" class="mech-card text-left p-2.5 rounded-xl border transition bg-slate-900/75 border-slate-700/80 hover:border-slate-500">
+                <div class="text-xs font-bold text-amber-300">🔥 電漿推進器</div>
+                <p class="text-[11px] text-slate-400 mt-1 leading-snug">超高速機動、高噪音尾焰、防火管制</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Population Adoption Slider -->
+          <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="adoptionSlider" class="text-xs font-bold text-slate-300">2. 飛行人口普及率</label>
+              <span id="adoptionBadge" class="px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 text-xs font-bold border border-sky-400/30">
+                50% (雙軌並行社會)
+              </span>
+            </div>
+            <input id="adoptionSlider" type="range" min="5" max="100" step="5" value="50" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>5% 少數先驅</span>
+              <span>50% 半數人口</span>
+              <span>100% 全人類皆飛</span>
+            </div>
+          </div>
+
+          <!-- 3. Max Airspace Ceiling Slider -->
+          <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="ceilingSlider" class="text-xs font-bold text-slate-300">3. 最高空域上限</label>
+              <span id="ceilingBadge" class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-400/30">
+                450m (摩天樓頂層空域)
+              </span>
+            </div>
+            <input id="ceilingSlider" type="range" min="100" max="3000" step="50" value="450" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>100m 低空貼地</span>
+              <span>1500m 雲層下緣</span>
+              <span>3000m 高山平流層</span>
+            </div>
+          </div>
+
+          <!-- 4. Evolution Timeline -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-300">4. 演進時間軸</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" data-era="year1" class="era-card text-left p-2.5 rounded-xl border transition bg-slate-900/75 border-slate-700/80 hover:border-slate-500">
+                <div class="text-xs font-bold text-amber-300">🌅 初期覺醒</div>
+                <div class="text-[11px] text-slate-400 mt-1">第 1 年・混亂與驚奇</div>
+              </button>
+
+              <button type="button" data-era="year10" class="era-card text-left p-2.5 rounded-xl border transition bg-sky-500/15 border-sky-400 shadow-md shadow-sky-500/10">
+                <div class="text-xs font-bold text-sky-300">⚖️ 基礎設施重組</div>
+                <div class="text-[11px] text-slate-300 mt-1">第 10 年・法規重塑</div>
+              </button>
+
+              <button type="button" data-era="year50" class="era-card text-left p-2.5 rounded-xl border transition bg-slate-900/75 border-slate-700/80 hover:border-slate-500">
+                <div class="text-xs font-bold text-purple-300">🌌 立體文明成熟</div>
+                <div class="text-[11px] text-slate-400 mt-1">第 50 年・天空常態</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Regional Culture & Policy Note Box -->
+          <div id="regionNoteBox" class="p-3 rounded-xl bg-sky-950/40 border border-sky-500/25 text-xs text-sky-100/90 leading-relaxed">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Bottom Console Action Buttons -->
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+          <button type="button" id="btnBottomShare" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-bold shadow-lg shadow-sky-500/20 transition flex items-center justify-center gap-1.5">
+            <span>🌐</span> 分享網站
+          </button>
+          <button type="button" id="btnBottomCopy" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/70 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>🔗</span> 複製連結
+          </button>
+          <button type="button" id="btnBottomExport" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/70 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>📥</span> 匯出參數
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Societal Impact Dashboard -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>📊</span> 社會結構衝擊即時推演儀表板
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">根據當前地理環境、飛行機制與普及率自動計算城市文明轉型指標</p>
+        </div>
+        <span id="dashboardSummaryTag" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold self-start sm:self-auto">
+          文明穩定度：高度適應中
+        </span>
+      </div>
+
+      <div id="metricsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 4 Metric Cards injected via JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Share Website Modal -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-lg rounded-2xl p-5 sm:p-6 border border-sky-400/40 shadow-2xl space-y-4 relative">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🌐</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white">分享「不只中國人能飛」</h3>
+            <p class="text-xs text-slate-400">傳送公開連結，讓朋友自由體驗模擬器（網站本體受保護不可編輯）</p>
+          </div>
+        </div>
+        <button type="button" id="closeShareModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- Mode Switch: Current Worldline vs Default Home -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-900 border border-slate-800">
+        <button type="button" id="shareModeWorldline" class="py-2 px-3 rounded-lg text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/40 transition">
+          🧭 目前世界線連結
+        </button>
+        <button type="button" id="shareModeHome" class="py-2 px-3 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition">
+          🏠 網站首頁預設連結
+        </button>
+      </div>
+
+      <!-- Environment Detection Tip -->
+      <div id="shareEnvNotice" class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200 leading-relaxed">
+        ✅ 已偵測到公開網址！下方連結可直接傳送給任何人開啟。
+      </div>
+
+      <!-- URL Copy Box + QR Code -->
+      <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+        <div class="flex-1 w-full space-y-2">
+          <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">專屬分享網址</label>
+          <input id="shareUrlInput" type="text" readonly class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-sky-300 font-mono focus:outline-none" />
+          <button type="button" id="btnModalCopyUrl" class="w-full py-2 px-4 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition shadow">
+            📋 一鍵複製分享連結
+          </button>
+        </div>
+
+        <!-- Inline Generated QR Code Canvas -->
+        <div class="flex flex-col items-center shrink-0 bg-white p-2 rounded-xl shadow">
+          <canvas id="qrCanvas" width="110" height="110"></canvas>
+          <span class="text-[10px] font-bold text-slate-800 mt-1">手機掃碼即開</span>
+        </div>
+      </div>
+
+      <!-- Quick Social Share Buttons -->
+      <div class="space-y-2">
+        <span class="block text-xs font-bold text-slate-400">一鍵分享至社群平台：</span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" data-social="line" class="social-share-btn py-2 px-3 rounded-xl bg-[#06C755]/20 hover:bg-[#06C755]/30 border border-[#06C755]/50 text-[#4ade80] text-xs font-bold transition">
+            LINE 好友
+          </button>
+          <button type="button" data-social="facebook" class="social-share-btn py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/50 text-blue-300 text-xs font-bold transition">
+            Facebook
+          </button>
+          <button type="button" data-social="x" class="social-share-btn py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition">
+            X (Twitter)
+          </button>
+          <button type="button" data-social="native" class="social-share-btn py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 text-xs font-bold transition">
+            📲 更多分享
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-sky-400/60 text-white text-xs sm:text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">已成功複製分享連結！</span>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ==========================================
+      // 1. REGIONAL PROFILES & WORLD DATA
+      // ==========================================
+      const REGIONS = {
+        taipei: {
+          id: "taipei",
+          flag: "🇹🇼",
+          shortName: "台北盆地",
+          fullTitle: "🇹🇼 台北盆地・垂直天際城",
+          skyTop: "#061126",
+          skyBottom: "#0e294d",
+          accentColor: "#38bdf8",
+          weatherType: "mist",
+          crisisTitle: "⛈️ 午後西北雨與盆地亂流",
+          crisisSub: "地區限定事件：低空迫降潮",
+          crisisBanner: "午後西北雨與盆地亂流：101 周邊出現強下沉氣流，請立即降至 200m 以下！",
+          routes: ["忠孝高空快線", "淡水河低空走廊", "信義—內科通勤道", "陽明山觀光航線"],
+          cultureNote: "【台北盆地空域特徵】受盆地地形與午後熱對流影響，101 摩天樓群周邊劃設多層級環狀空中走廊；舊公寓頂樓全面改建為「鄰里起降平台」，松山機場周邊維持嚴格電磁禁飛區。",
+          headlines: [
+            "台北交通局宣布：忠孝東路上空 300m 增設『機車族轉型反重力專用道』，早高峰地面車流大減 62%。",
+            "信義區豪宅管委會全票通過加裝『全向單向透視領空護盾』，嚴防高空外送員貼窗窺視。",
+            "氣象署發布盆地熱對流特報：下午三點後請低空通勤市民避開大屯山南側亂流帶。"
+          ],
+          baseMetrics: { transit: 84, privacy: 78, realestate: 88, security: 76 }
+        },
+        nyc: {
+          id: "nyc",
+          flag: "🗽",
+          shortName: "紐約曼哈頓",
+          fullTitle: "🗽 紐約曼哈頓・鋼鐵峽谷空域",
+          skyTop: "#090d1e",
+          skyBottom: "#1b2644",
+          accentColor: "#fbbf24",
+          weatherType: "wind",
+          crisisTitle: "🌬️ 哈德遜峽谷風洞效應",
+          crisisSub: "地區限定事件：摩天樓側風警報",
+          crisisBanner: "哈德遜峽谷強側風警報：第五大道 400m 高度出現 11 級陣風，羽翼飛行者禁行！",
+          routes: ["百老匯立體快線", "哈德遜河沿岸走廊", "中央公園環狀慢飛道", "華爾街空中特快"],
+          cultureNote: "【曼哈頓空域特徵】密集超高層建築形成強烈「街道峽谷風洞」，華爾街金融區實行高價『空中通行費』；中央公園上空被立法劃為零動力滑翔與野餐浮空保護區。",
+          headlines: [
+            "紐約大都會運輸署 (MTA) 推出『空中黃色計程車伴飛護航服務』，專為恐高症遊客提供雙人牽引。",
+            "曼哈頓下城摩天大樓頂層停機坪租金飆破歷史新高，一樓臨街店面紛紛改建為『垂直升空大廳』。",
+            "中央公園上空昨夜舉辦千人螢光反重力舞會，空域巡警出動無人機維持 150m 緩衝層。"
+          ],
+          baseMetrics: { transit: 79, privacy: 85, realestate: 92, security: 71 }
+        },
+        alps: {
+          id: "alps",
+          flag: "🏔️",
+          shortName: "阿爾卑斯山谷",
+          fullTitle: "🏔️ 阿爾卑斯・熱氣流滑翔谷",
+          skyTop: "#07162b",
+          skyBottom: "#163d66",
+          accentColor: "#34d399",
+          weatherType: "snow",
+          crisisTitle: "❄️ 高山暴雪與焚風驟降",
+          crisisSub: "地區限定事件：低溫結冰危機",
+          crisisBanner: "阿爾卑斯暴雪與焚風警報：海拔 1200m 以上能見度歸零，請就近降落山屋避險！",
+          routes: ["馬特洪峰熱氣流螺旋道", "萊茵河谷跨村走廊", "冰河快線伴飛航道", "聖伯納山口高空線"],
+          cultureNote: "【阿爾卑斯空域特徵】山谷日間向陽坡產生穩定上升熱氣流，成為全球『生物羽翼』與無動力滑翔聖地；傳統盤山公路大幅廢棄，高山村落透過立體航線實現 10 分鐘生活圈。",
+          headlines: [
+            "瑞士聯邦航空局統計：阿爾卑斯山區 78% 居民改採天然熱氣流滑翔通勤，碳排放量創百年新低。",
+            "策馬特高山救援隊啟用『電漿推進快速搜救組』，暴風雪中抵達受困山友位置僅需 4 分鐘。",
+            "歐洲多國簽署《阿爾卑斯靜音領空公約》，嚴禁高噪音電漿推進器飛越冰河生態保護區。"
+          ],
+          baseMetrics: { transit: 91, privacy: 34, realestate: 65, security: 82 }
+        },
+        tokyo: {
+          id: "tokyo",
+          flag: "🗼",
+          shortName: "東京灣岸",
+          fullTitle: "🗼 東京灣岸・精密分層空域",
+          skyTop: "#070a1c",
+          skyBottom: "#181d42",
+          accentColor: "#f472b6",
+          weatherType: "neon",
+          crisisTitle: "🌊 東京灣強側風與海霧",
+          crisisSub: "地區限定事件：跨海航道能見度驟降",
+          crisisBanner: "東京灣濃霧與海風警報：彩虹大橋 300m 航道自動切換為全息雷射導引模式！",
+          routes: ["山手線立體環狀航道", "東京灣跨海光束快線", "新宿—台場通勤走廊", "晴空塔觀光螺旋圈"],
+          cultureNote: "【東京灣岸空域特徵】以每 25 公尺為一個高度層進行毫米級精準分流，市民飛行時嚴格遵守『靠左巡航、變換高度打方向燈』的空中禮儀，並全面配戴靜音消噪護盾。",
+          headlines: [
+            "JR 東日本發表『空中山手線全息導航系統』，早高峰每小時可有序疏運 45 萬名飛行通勤族。",
+            "澀谷十字路口上空正式啟用『三維立體全息紅綠燈』，違規超速飛行將自動扣除交通信用點數。",
+            "東京灣岸超高層公寓推出『陽台氣密自動停泊艙』，一鍵即可從 50 樓客廳直接起飛上班。"
+          ],
+          baseMetrics: { transit: 94, privacy: 69, realestate: 86, security: 93 }
+        },
+        sahara: {
+          id: "sahara",
+          flag: "🏜️",
+          shortName: "撒哈拉綠洲城",
+          fullTitle: "🏜️ 撒哈拉・太陽能雲端綠洲",
+          skyTop: "#140c08",
+          skyBottom: "#3d2212",
+          accentColor: "#f59e0b",
+          weatherType: "sand",
+          crisisTitle: "🌪️ 超級哈布沙塵暴來襲",
+          crisisSub: "地區限定事件：高空沙牆遮蔽警報",
+          crisisBanner: "超級哈布沙塵暴警報：800m 以下沙塵濃度超標，請爬升至 1000m 雲層之上或降落穹頂！",
+          routes: ["太陽能光塔長途幹線", "綠洲環狀低空集水廊", "高空信風滑翔走廊", "金字塔遺址禁飛外環"],
+          cultureNote: "【撒哈拉綠洲空域特徵】地表正午高溫迫使城市轉向『夜間與高空涼爽層生活』，居民白天乘著高空信風在 1500m 涼爽氣流層移動，並依托浮空太陽能集水塔補給水分與能量。",
+          headlines: [
+            "北非太陽能空域聯盟宣布：第 12 座『高空浮空冷凝綠洲站』升空，跨沙漠長途飛行不再受限於水源。",
+            "開羅與綠洲城鎮之間全面取消高速公路維護預算，貨運與客運 95% 轉入夜間高空信風走廊。",
+            "撒哈拉航空醫學中心提醒：日間高空紫外線強烈，飛行市民務必開啟全罩式抗輻射護目鏡。"
+          ],
+          baseMetrics: { transit: 88, privacy: 42, realestate: 74, security: 79 }
+        }
+      };
+
+      const MECHANISMS = {
+        antigrav: {
+          name: "反重力基因",
+          short: "無聲懸浮、精準停泊、隱私窺視風險高",
+          speedMult: 1.0,
+          privacyMod: +16,
+          transitMod: +8,
+          securityMod: -6
+        },
+        wings: {
+          name: "生物羽翼",
+          short: "5m 翼展、善用上升氣流、高熱量消耗",
+          speedMult: 0.85,
+          privacyMod: -8,
+          transitMod: -4,
+          securityMod: +6
+        },
+        thruster: {
+          name: "電漿推進器",
+          short: "超高速機動、高噪音尾焰、防火管制",
+          speedMult: 1.45,
+          privacyMod: +4,
+          transitMod: +14,
+          securityMod: -14
+        }
+      };
+
+      const ERAS = {
+        year1: {
+          label: "第 1 年：混亂與驚奇",
+          shortName: "初期覺醒",
+          privacyMod: +18,
+          securityMod: -22,
+          transitMod: -10,
+          realestateMod: -5
+        },
+        year10: {
+          label: "第 10 年：法規與基建重塑",
+          shortName: "基礎設施重組",
+          privacyMod: 0,
+          securityMod: 0,
+          transitMod: 0,
+          realestateMod: 0
+        },
+        year50: {
+          label: "第 50 年：立體文明常態",
+          shortName: "立體文明成熟",
+          privacyMod: -15,
+          securityMod: +18,
+          transitMod: +15,
+          realestateMod: +14
+        }
+      };
+
+      // ==========================================
+      // 2. APPLICATION STATE & URL SYNC
+      // ==========================================
+      const state = {
+        region: "taipei",
+        mechanism: "antigrav",
+        adoption: 50,
+        ceiling: 450,
+        era: "year10",
+        crisis: null, // null | 'regional' | 'solar' | 'gridlock'
+        layers: {
+          lanes: true,
+          shields: true,
+          wind: true
+        },
+        shareMode: "worldline" // 'worldline' | 'home'
+      };
+
+      function loadStateFromUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.has("r") && REGIONS[params.get("r")]) state.region = params.get("r");
+          if (params.has("m") && MECHANISMS[params.get("m")]) state.mechanism = params.get("m");
+          if (params.has("a")) {
+            const a = parseInt(params.get("a"), 10);
+            if (!isNaN(a) && a >= 5 && a <= 100) state.adoption = a;
+          }
+          if (params.has("c")) {
+            const c = parseInt(params.get("c"), 10);
+            if (!isNaN(c) && c >= 100 && c <= 3000) state.ceiling = c;
+          }
+          if (params.has("e") && ERAS[params.get("e")]) state.era = params.get("e");
+        } catch (err) {
+          // Ignore URL parse errors in sandboxed iframes
+        }
+      }
+
+      function syncStateToUrl() {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("r", state.region);
+          url.searchParams.set("m", state.mechanism);
+          url.searchParams.set("a", String(state.adoption));
+          url.searchParams.set("c", String(state.ceiling));
+          url.searchParams.set("e", state.era);
+          window.history.replaceState({}, "", url.toString());
+        } catch (err) {
+          // Safe fallback if history API is restricted
+        }
+      }
+
+      function getShareableUrl(mode) {
+        try {
+          const url = new URL(window.location.href);
+          if (mode === "home") {
+            url.search = "";
+            url.hash = "";
+            return url.toString();
+          }
+          url.searchParams.set("r", state.region);
+          url.searchParams.set("m", state.mechanism);
+          url.searchParams.set("a", String(state.adoption));
+          url.searchParams.set("c", String(state.ceiling));
+          url.searchParams.set("e", state.era);
+          return url.toString();
+        } catch (err) {
+          return window.location.href;
+        }
+      }
+
+      // ==========================================
+      // 3. 2.5D CITY CANVAS SIMULATION ENGINE
+      // ==========================================
+      let canvas, ctx, canvasWrapper;
+      let width = 800;
+      let height = 430;
+      let buildings = [];
+      let flyers = [];
+      let particles = [];
+      let selectedFlyer = null;
+      let animTime = 0;
+
+      function updateCanvasDimensions() {
+        if (!canvas || !canvasWrapper) return;
+        const rect = canvasWrapper.getBoundingClientRect();
+        const newW = Math.floor(rect.width);
+        const newH = Math.floor(rect.height);
+        if (newW > 50 && newH > 50) {
+          width = newW;
+          height = newH;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          rebuildCityGeometry();
+        }
+      }
+
+      function rebuildCityGeometry() {
+        buildings = [];
+        const reg = state.region;
+        const count = Math.max(10, Math.floor(width / 52));
+        const step = width / count;
+
+        for (let i = 0; i < count; i++) {
+          const seed = ((i * 73 + reg.length * 19) % 100) / 100;
+          let bHeight = height * (0.22 + seed * 0.34);
+          let isLandmark = false;
+          let landmarkType = "tower";
+
+          if (reg === "taipei" && i === Math.floor(count * 0.62)) {
+            bHeight = height * 0.68;
+            isLandmark = true;
+            landmarkType = "taipei101";
+          } else if (reg === "nyc" && (i === Math.floor(count * 0.35) || i === Math.floor(count * 0.72))) {
+            bHeight = height * 0.64;
+            isLandmark = true;
+            landmarkType = "empire";
+          } else if (reg === "alps") {
+            bHeight = height * (0.28 + Math.sin(i * 0.9) * 0.16 + seed * 0.22);
+            landmarkType = "mountain";
+          } else if (reg === "tokyo" && i === Math.floor(count * 0.48)) {
+            bHeight = height * 0.66;
+            isLandmark = true;
+            landmarkType = "skytree";
+          } else if (reg === "sahara") {
+            bHeight = height * (0.18 + seed * 0.26);
+            landmarkType = i % 3 === 0 ? "pyramid" : "dome";
+          }
+
+          buildings.push({
+            x: i * step + 3,
+            w: Math.max(24, step - 6),
+            h: bHeight,
+            depth: 10 + (i % 3) * 4,
+            isLandmark,
+            landmarkType,
+            hasShield: (i % 2 === 0 || isLandmark),
+            litOffset: i * 1.7
+          });
+        }
+
+        // Rebuild ambient weather / wind particles
+        particles = [];
+        for (let i = 0; i < 45; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            speedX: 0.8 + Math.random() * 2.2,
+            speedY: -0.4 + Math.random() * 0.8,
+            size: 1.2 + Math.random() * 2.2,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        syncFlyerPopulation();
+      }
+
+      function syncFlyerPopulation() {
+        const targetCount = Math.max(10, Math.round((state.adoption / 100) * 65));
+        const regObj = REGIONS[state.region];
+
+        while (flyers.length < targetCount) {
+          const idx = flyers.length;
+          const roll = Math.random();
+          let role = "commuter";
+          if (roll > 0.86) role = "police";
+          else if (roll > 0.62) role = "express";
+
+          const ceilingRatio = Math.min(1, Math.max(0.15, state.ceiling / 3000));
+          const minY = Math.max(36, height * (0.68 - ceilingRatio * 0.56));
+          const maxY = height * 0.72;
+          const yPos = minY + Math.random() * Math.max(25, maxY - minY);
+
+          flyers.push({
+            id: `${regObj.id.toUpperCase()}-${1000 + Math.floor(Math.random() * 8999)}`,
+            role,
+            x: Math.random() * width,
+            y: yPos,
+            baseY: yPos,
+            dir: idx % 2 === 0 ? 1 : -1,
+            baseSpeed: role === "express" ? 1.85 : role === "police" ? 1.55 : 1.05,
+            phase: Math.random() * Math.PI * 2,
+            route: regObj.routes[idx % regObj.routes.length]
+          });
+        }
+
+        if (flyers.length > targetCount) {
+          flyers.length = targetCount;
+        }
+      }
+
+      function drawSkyAndGrid(regObj) {
+        const grad = ctx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, regObj.skyTop);
+        grad.addColorStop(1, regObj.skyBottom);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle perspective grid floor at bottom
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
+        ctx.lineWidth = 1;
+        const horizonY = height * 0.78;
+        for (let gx = 0; gx <= width; gx += 48) {
+          ctx.beginPath();
+          ctx.moveTo(gx, horizonY);
+          ctx.lineTo(gx + (gx - width / 2) * 0.35, height);
+          ctx.stroke();
+        }
+        for (let gy = horizonY; gy <= height; gy += 16) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(width, gy);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Altitude Ceiling Line
+        const ceilingNorm = Math.min(1, Math.max(0.05, state.ceiling / 3000));
+        const ceilingY = Math.max(26, height * (0.72 - ceilingNorm * 0.62));
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, ceilingY);
+        ctx.lineTo(width, ceilingY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+        ctx.fillRect(10, ceilingY - 11, 128, 20);
+        ctx.fillStyle = "#fcd34d";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(`空域上限 ${state.ceiling}m`, 18, ceilingY + 3);
+        ctx.restore();
+      }
+
+      function drawAirCorridors() {
+        if (!state.layers.lanes) return;
+        ctx.save();
+        const lanes = [
+          { y: height * 0.25, color: "rgba(251, 191, 36, 0.22)", label: "高空快線走廊" },
+          { y: height * 0.44, color: "rgba(56, 189, 248, 0.22)", label: "一般通勤航道" }
+        ];
+
+        lanes.forEach((lane) => {
+          ctx.fillStyle = lane.color;
+          ctx.fillRect(0, lane.y - 8, width, 16);
+
+          ctx.strokeStyle = lane.color.replace("0.22", "0.55");
+          ctx.setLineDash([12, 10]);
+          ctx.lineDashOffset = -animTime * 1.4;
+          ctx.beginPath();
+          ctx.moveTo(0, lane.y);
+          ctx.lineTo(width, lane.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+
+        // No-fly red zone dome on right edge
+        const nfzX = width * 0.88;
+        const nfzY = height * 0.78;
+        ctx.beginPath();
+        ctx.arc(nfzX, nfzY, 54, Math.PI, 0);
+        ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.55)";
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#fda4af";
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillText("禁飛管制區", nfzX - 26, nfzY - 12);
+        ctx.restore();
+      }
+
+      function drawCitySkyline() {
+        const groundY = height * 0.86;
+        ctx.save();
+
+        buildings.forEach((b) => {
+          const topY = groundY - b.h;
+
+          if (b.landmarkType === "mountain") {
+            // Alpine peak
+            ctx.beginPath();
+            ctx.moveTo(b.x - 18, groundY);
+            ctx.lineTo(b.x + b.w * 0.5, topY);
+            ctx.lineTo(b.x + b.w + 18, groundY);
+            ctx.closePath();
+            ctx.fillStyle = "#142942";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+            ctx.stroke();
+
+            // Snow cap
+            ctx.beginPath();
+            ctx.moveTo(b.x + b.w * 0.5, topY);
+            ctx.lineTo(b.x + b.w * 0.32, topY + b.h * 0.28);
+            ctx.lineTo(b.x + b.w * 0.5, topY + b.h * 0.22);
+            ctx.lineTo(b.x + b.w * 0.68, topY + b.h * 0.28);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(241, 245, 249, 0.82)";
+            ctx.fill();
+          } else if (b.landmarkType === "pyramid") {
+            ctx.beginPath();
+            ctx.moveTo(b.x - 10, groundY);
+            ctx.lineTo(b.x + b.w * 0.5, topY);
+            ctx.lineTo(b.x + b.w + 10, groundY);
+            ctx.closePath();
+            ctx.fillStyle = "#78350f";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+            ctx.stroke();
+          } else {
+            // 2.5D Extruded Building Side
+            ctx.fillStyle = "#081021";
+            ctx.beginPath();
+            ctx.moveTo(b.x + b.w, topY);
+            ctx.lineTo(b.x + b.w + b.depth, topY - b.depth * 0.5);
+            ctx.lineTo(b.x + b.w + b.depth, groundY - b.depth * 0.5);
+            ctx.lineTo(b.x + b.w, groundY);
+            ctx.closePath();
+            ctx.fill();
+
+            // 2.5D Roof Top
+            ctx.fillStyle = b.isLandmark ? "#1e3a5f" : "#152542";
+            ctx.beginPath();
+            ctx.moveTo(b.x, topY);
+            ctx.lineTo(b.x + b.depth, topY - b.depth * 0.5);
+            ctx.lineTo(b.x + b.w + b.depth, topY - b.depth * 0.5);
+            ctx.lineTo(b.x + b.w, topY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Front Facade
+            ctx.fillStyle = b.isLandmark ? "#132c4e" : "#0e1b33";
+            ctx.fillRect(b.x, topY, b.w, b.h);
+            ctx.strokeStyle = b.isLandmark ? "rgba(56, 189, 248, 0.55)" : "rgba(56, 189, 248, 0.2)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(b.x, topY, b.w, b.h);
+
+            // Landmark Spire (Taipei 101 / Skytree / Empire)
+            if (b.isLandmark) {
+              ctx.strokeStyle = "#38bdf8";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(b.x + b.w * 0.5, topY);
+              ctx.lineTo(b.x + b.w * 0.5, topY - 34);
+              ctx.stroke();
+
+              ctx.fillStyle = "#38bdf8";
+              ctx.beginPath();
+              ctx.arc(b.x + b.w * 0.5, topY - 36, 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Glowing Windows
+            ctx.fillStyle = "rgba(125, 211, 252, 0.35)";
+            for (let wy = topY + 10; wy < groundY - 12; wy += 14) {
+              for (let wx = b.x + 5; wx < b.x + b.w - 7; wx += 9) {
+                if (((wx + wy + Math.floor(b.litOffset)) % 3) !== 0) {
+                  ctx.fillRect(wx, wy, 4, 6);
+                }
+              }
+            }
+          }
+
+          // Private Airspace Dome Shield over Rooftops
+          if (state.layers.shields && b.hasShield) {
+            const shieldRadius = b.w * 0.58;
+            const centerX = b.x + b.w * 0.5;
+            ctx.beginPath();
+            ctx.arc(centerX, topY, shieldRadius, Math.PI, 0);
+            ctx.fillStyle = "rgba(16, 185, 129, 0.10)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        });
+
+        ctx.restore();
+      }
+
+      function drawWindAndWeather() {
+        ctx.save();
+
+        // Terrain Wind Streamlines
+        if (state.layers.wind) {
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.18)";
+          ctx.lineWidth = 1.2;
+          for (let row = 0; row < 4; row++) {
+            const baseY = height * (0.18 + row * 0.16);
+            ctx.beginPath();
+            for (let x = 0; x <= width; x += 20) {
+              const waveY = baseY + Math.sin(x * 0.015 + animTime * 0.04 + row) * 10;
+              if (x === 0) ctx.moveTo(x, waveY);
+              else ctx.lineTo(x, waveY);
+            }
+            ctx.stroke();
+          }
+        }
+
+        // Ambient Region Particles
+        particles.forEach((p) => {
+          p.x += p.speedX * (state.crisis === "regional" ? 2.4 : 1);
+          p.y += p.speedY;
+          if (p.x > width) p.x = 0;
+          if (p.y > height) p.y = 0;
+          if (p.y < 0) p.y = height;
+
+          ctx.fillStyle =
+            state.region === "sahara"
+              ? "rgba(251, 191, 36, 0.35)"
+              : state.region === "alps"
+              ? "rgba(255, 255, 255, 0.45)"
+              : "rgba(125, 211, 252, 0.28)";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Crisis Visual Overlays
+        if (state.crisis === "regional") {
+          ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+          ctx.fillRect(0, 0, width, height);
+          // Diagonal storm streaks
+          ctx.strokeStyle = "rgba(125, 211, 252, 0.35)";
+          ctx.lineWidth = 1.2;
+          for (let i = 0; i < 28; i++) {
+            const rx = ((i * 53 + animTime * 7) % width);
+            const ry = ((i * 37 + animTime * 11) % height);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 10, ry + 18);
+            ctx.stroke();
+          }
+        } else if (state.crisis === "solar") {
+          // Geomagnetic interference waves
+          ctx.strokeStyle = `rgba(168, 85, 247, ${0.22 + Math.sin(animTime * 0.1) * 0.12})`;
+          ctx.lineWidth = 2;
+          for (let r = 40; r < width * 0.7; r += 85) {
+            ctx.beginPath();
+            ctx.arc(width * 0.5, 0, r + (animTime % 40), 0, Math.PI);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function updateAndDrawFlyers() {
+        const mechObj = MECHANISMS[state.mechanism];
+        const ceilingNorm = Math.min(1, Math.max(0.05, state.ceiling / 3000));
+        const ceilingY = Math.max(28, height * (0.72 - ceilingNorm * 0.62));
+        const floorY = height * 0.75;
+
+        ctx.save();
+
+        flyers.forEach((f) => {
+          f.phase += 0.08;
+
+          let speedFactor = mechObj.speedMult;
+          if (state.crisis === "gridlock") speedFactor *= 0.12;
+          if (state.crisis === "regional") speedFactor *= 0.55;
+
+          f.x += f.dir * f.baseSpeed * speedFactor;
+          if (f.x > width + 18) f.x = -18;
+          if (f.x < -18) f.x = width + 18;
+
+          // Vertical motion & crisis behavior
+          let targetY = f.baseY;
+          if (state.crisis === "regional") {
+            targetY = Math.min(floorY, f.baseY + 45);
+          } else if (state.crisis === "solar") {
+            targetY = f.baseY + Math.sin(f.phase * 1.8) * 18;
+          } else {
+            targetY = f.baseY + Math.sin(f.phase) * 4;
+          }
+
+          f.y = Math.max(ceilingY + 6, Math.min(floorY, targetY));
+
+          // Role Color
+          const color =
+            f.role === "police" ? "#f43f5e" : f.role === "express" ? "#fbbf24" : "#38bdf8";
+
+          // Mechanism Trail / Wings Effect
+          if (state.mechanism === "thruster") {
+            const grad = ctx.createLinearGradient(f.x, f.y, f.x - f.dir * 22, f.y);
+            grad.addColorStop(0, "rgba(251, 146, 60, 0.85)");
+            grad.addColorStop(1, "rgba(251, 146, 60, 0)");
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(f.x, f.y);
+            ctx.lineTo(f.x - f.dir * 22, f.y);
+            ctx.stroke();
+          } else if (state.mechanism === "wings") {
+            const flap = Math.sin(f.phase * 2.2) * 5;
+            ctx.strokeStyle = "rgba(226, 232, 240, 0.75)";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(f.x - 7, f.y - flap);
+            ctx.lineTo(f.x, f.y);
+            ctx.lineTo(f.x + 7, f.y - flap);
+            ctx.stroke();
+          } else {
+            // Antigrav aura ring
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, 6 + Math.sin(f.phase) * 1.5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Core Citizen Node
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, selectedFlyer && selectedFlyer.id === f.id ? 5.5 : 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Highlight ring if selected
+          if (selectedFlyer && selectedFlyer.id === f.id) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, 10, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        });
+
+        ctx.restore();
+      }
+
+      function renderLoop() {
+        animTime += 1;
+        if (ctx && width > 0 && height > 0) {
+          const regObj = REGIONS[state.region];
+          drawSkyAndGrid(regObj);
+          drawAirCorridors();
+          drawCitySkyline();
+          drawWindAndWeather();
+          updateAndDrawFlyers();
+
+          if (selectedFlyer) {
+            updateTelemetryDisplay(selectedFlyer);
+          }
+        }
+        requestAnimationFrame(renderLoop);
+      }
+
+      function updateTelemetryDisplay(f) {
+        const card = document.getElementById("telemetryCard");
+        if (!card) return;
+        card.classList.remove("hidden");
+
+        const normAlt = Math.max(0.05, Math.min(1, (height * 0.76 - f.y) / (height * 0.65)));
+        const altMeters = Math.round(normAlt * state.ceiling);
+        const speedKmh = Math.round(
+          f.baseSpeed * MECHANISMS[state.mechanism].speedMult * (state.crisis === "gridlock" ? 8 : 54)
+        );
+
+        document.getElementById("teleId").textContent = f.id;
+        document.getElementById("teleRole").textContent =
+          f.role === "police" ? "空域巡警" : f.role === "express" ? "高空快線" : "一般通勤";
+        document.getElementById("teleAlt").textContent = `${altMeters} m`;
+        document.getElementById("teleSpeed").textContent = `${speedKmh} km/h`;
+        document.getElementById("teleRoute").textContent = f.route;
+
+        const statusEl = document.getElementById("teleStatus");
+        if (state.crisis === "solar") {
+          statusEl.textContent = "高度計訊號干擾";
+          statusEl.className = "px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold text-[11px]";
+        } else if (state.crisis === "gridlock") {
+          statusEl.textContent = "幹線懸停排隊中";
+          statusEl.className = "px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-semibold text-[11px]";
+        } else {
+          statusEl.textContent = "合規飛行中";
+          statusEl.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[11px]";
+        }
+      }
+
+      function handleCanvasPointer(clientX, clientY) {
+        if (!canvas || flyers.length === 0) return;
+        const rect = canvas.getBoundingClientRect();
+        const clickX = clientX - rect.left;
+        const clickY = clientY - rect.top;
+
+        let closest = null;
+        let minDist = 36;
+        flyers.forEach((f) => {
+          const d = Math.hypot(f.x - clickX, f.y - clickY);
+          if (d < minDist) {
+            minDist = d;
+            closest = f;
+          }
+        });
+
+        if (closest) {
+          selectedFlyer = closest;
+          updateTelemetryDisplay(closest);
+        } else {
+          selectedFlyer = null;
+          document.getElementById("telemetryCard").classList.add("hidden");
+        }
+      }
+
+      // ==========================================
+      // 4. UI RENDERING & DASHBOARD CALCULATIONS
+      // ==========================================
+      function renderRegionButtons() {
+        const container = document.getElementById("regionButtonsContainer");
+        if (!container) return;
+        container.innerHTML = Object.values(REGIONS)
+          .map((reg) => {
+            const active = reg.id === state.region;
+            return `
+              <button type="button" data-region="${reg.id}"
+                class="region-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                  active
+                    ? "bg-amber-500/20 border-amber-400 text-amber-200 shadow-md shadow-amber-500/15"
+                    : "bg-slate-900/80 border-slate-700/80 text-slate-300 hover:border-slate-500 hover:text-white"
+                }">
+                <span>${reg.flag}</span>
+                <span>${reg.shortName}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        container.querySelectorAll(".region-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.region = btn.getAttribute("data-region");
+            selectedFlyer = null;
+            document.getElementById("telemetryCard").classList.add("hidden");
+            rebuildCityGeometry();
+            updateAllUI();
+          });
+        });
+      }
+
+      function renderNewsTicker() {
+        const track = document.getElementById("newsTickerTrack");
+        if (!track) return;
+        const regObj = REGIONS[state.region];
+        const items = [...regObj.headlines];
+
+        if (state.crisis === "regional") {
+          items.unshift(`【緊急氣象快報】${regObj.crisisBanner}`);
+        } else if (state.crisis === "solar") {
+          items.unshift("【全球太空氣象警報】強烈太陽磁暴襲擊電離層，多國空域導航雷射出現偏移，請切換至目視飛行模式！");
+        } else if (state.crisis === "gridlock") {
+          items.unshift("【早高峰路況快報】商業幹線空域發生大規模懸停回堵，空域巡警已啟動分流引導。");
+        }
+
+        const singlePass = items
+          .map((text) => `<span class="mx-6 inline-flex items-center gap-2"><span class="text-sky-400">◆</span> ${text}</span>`)
+          .join("");
+        track.innerHTML = singlePass + singlePass;
+      }
+
+      function renderDashboardMetrics() {
+        const grid = document.getElementById("metricsGrid");
+        if (!grid) return;
+
+        const reg = REGIONS[state.region];
+        const mech = MECHANISMS[state.mechanism];
+        const era = ERAS[state.era];
+        const adoptFactor = (state.adoption - 50) * 0.28;
+        const ceilFactor = ((state.ceiling - 450) / 2550) * 14;
+
+        const clamp = (v) => Math.max(8, Math.min(99, Math.round(v)));
+
+        let transit = clamp(reg.baseMetrics.transit + mech.transitMod + era.transitMod + adoptFactor - (state.crisis === "gridlock" ? 28 : 0));
+        let privacy = clamp(reg.baseMetrics.privacy + mech.privacyMod + era.privacyMod + adoptFactor * 0.8 - ceilFactor * 0.5);
+        let realestate = clamp(reg.baseMetrics.realestate + era.realestateMod + adoptFactor * 0.6 + ceilFactor * 0.4);
+        let security = clamp(reg.baseMetrics.security + mech.securityMod + era.securityMod - (state.crisis ? 18 : 0));
+
+        const cards = [
+          {
+            title: "立體交通效率",
+            value: transit,
+            color: "bg-sky-400",
+            textColor: "text-sky-300",
+            desc:
+              transit >= 75
+                ? "地面平面道路大幅釋放為綠帶公園，跨區立體通勤時間縮短超過一半。"
+                : "空中航道趨於飽和或受氣候干擾，尖峰時段高空走廊出現明顯懸停排隊。"
+          },
+          {
+            title: "隱私與領空衝突",
+            value: privacy,
+            color: "bg-amber-400",
+            textColor: "text-amber-300",
+            desc:
+              privacy >= 70
+                ? "高樓住宅窗外頻繁出現懸浮行人，私人領空護盾與防窺玻璃成為建築標配。"
+                : "高空分流與法規邊界明確，住宅區周邊低空隱私侵犯糾紛維持在低點。"
+          },
+          {
+            title: "地面不動產重估",
+            value: realestate,
+            color: "bg-emerald-400",
+            textColor: "text-emerald-300",
+            desc:
+              realestate >= 75
+                ? "擁有屋頂起降坪與高空陽台的頂層物件身價暴漲，傳統一樓店面轉型為垂直物流倉。"
+                : "垂直動線尚在過渡階段，捷運站與地面交通樞紐周邊仍保有傳統商業優勢。"
+          },
+          {
+            title: "空域治安與監管",
+            value: security,
+            color: "bg-rose-400",
+            textColor: "text-rose-300",
+            desc:
+              security >= 75
+                ? "AI 航道電子圍籬與空域巡警覆蓋完善，超速飛行與誤闖禁飛區違規率極低。"
+                : "監管法規落後於飛行人口增長，低空擦撞與無照改裝推進器成為執法難題。"
+          }
+        ];
+
+        grid.innerHTML = cards
+          .map(
+            (c) => `
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-300">${c.title}</span>
+                  <span class="text-sm font-extrabold font-mono ${c.textColor}">${c.value}%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-800 mt-2 overflow-hidden">
+                  <div class="h-full ${c.color} rounded-full transition-all duration-500" style="width: ${c.value}%"></div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">${c.desc}</p>
+            </div>
+          `
+          )
+          .join("");
+
+        const summaryTag = document.getElementById("dashboardSummaryTag");
+        if (state.crisis) {
+          summaryTag.textContent = "⚠️ 危機應變狀態：空域動態管制中";
+          summaryTag.className = "px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-semibold self-start sm:self-auto";
+        } else {
+          summaryTag.textContent = `文明適應指數：${Math.round((transit + security) / 2)} 分（常態運行）`;
+          summaryTag.className = "px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold self-start sm:self-auto";
+        }
+      }
+
+      function updateAllUI() {
+        const regObj = REGIONS[state.region];
+        const eraObj = ERAS[state.era];
+
+        // Header Status
+        document.getElementById("headerRegionText").textContent = `${regObj.flag} ${regObj.shortName}`;
+        document.getElementById("headerEraText").textContent = eraObj.label;
+
+        // Canvas Header & Stats
+        document.getElementById("canvasRegionTitle").textContent = regObj.fullTitle;
+        document.getElementById("canvasStatsPill").textContent = `飛行人口：${state.adoption}% | 最高上限：${state.ceiling}m`;
+
+        // Region Culture Box
+        document.getElementById("regionNoteBox").textContent = regObj.cultureNote;
+
+        // Regional Crisis Button Text
+        document.getElementById("regionalCrisisTitle").textContent = regObj.crisisTitle;
+        document.getElementById("regionalCrisisSub").textContent = regObj.crisisSub;
+
+        // Sliders & Badges
+        const adoptionSlider = document.getElementById("adoptionSlider");
+        adoptionSlider.value = state.adoption;
+        const adoptDesc =
+          state.adoption <= 20
+            ? "少數先驅試飛"
+            : state.adoption <= 45
+            ? "新興通勤族群"
+            : state.adoption <= 75
+            ? "雙軌並行社會"
+            : "全民立體文明";
+        document.getElementById("adoptionBadge").textContent = `${state.adoption}% (${adoptDesc})`;
+
+        const ceilingSlider = document.getElementById("ceilingSlider");
+        ceilingSlider.value = state.ceiling;
+        const ceilDesc =
+          state.ceiling <= 300
+            ? "低空貼地管制"
+            : state.ceiling <= 900
+            ? "摩天樓頂層空域"
+            : state.ceiling <= 1800
+            ? "雲層下緣快線"
+            : "高山平流層自由航道";
+        document.getElementById("ceilingBadge").textContent = `${state.ceiling}m (${ceilDesc})`;
+
+        // Mechanism Cards Active State
+        document.querySelectorAll(".mech-card").forEach((card) => {
+          const isMatch = card.getAttribute("data-mech") === state.mechanism;
+          card.className = isMatch
+            ? "mech-card text-left p-2.5 rounded-xl border transition bg-sky-500/15 border-sky-400 shadow-md shadow-sky-500/10"
+            : "mech-card text-left p-2.5 rounded-xl border transition bg-slate-900/75 border-slate-700/80 hover:border-slate-500";
+        });
+
+        // Era Cards Active State
+        document.querySelectorAll(".era-card").forEach((card) => {
+          const isMatch = card.getAttribute("data-era") === state.era;
+          card.className = isMatch
+            ? "era-card text-left p-2.5 rounded-xl border transition bg-sky-500/15 border-sky-400 shadow-md shadow-sky-500/10"
+            : "era-card text-left p-2.5 rounded-xl border transition bg-slate-900/75 border-slate-700/80 hover:border-slate-500";
+        });
+
+        // Crisis Buttons & Banner
+        const crisisBanner = document.getElementById("canvasCrisisBanner");
+        const clearCrisisBtn = document.getElementById("btnClearCrisis");
+        document.querySelectorAll(".crisis-btn").forEach((btn) => {
+          const cType = btn.getAttribute("data-crisis");
+          if (state.crisis === cType) {
+            btn.classList.add("ring-2", "ring-rose-400", "bg-rose-950/50");
+          } else {
+            btn.classList.remove("ring-2", "ring-rose-400", "bg-rose-950/50");
+          }
+        });
+
+        if (state.crisis) {
+          crisisBanner.classList.remove("hidden");
+          clearCrisisBtn.classList.remove("hidden");
+          const msgMap = {
+            regional: regObj.crisisBanner,
+            solar: "全球太陽磁暴：電離層擾動導致個人高度計出現 ±20m 誤差！",
+            gridlock: "早高峰空中塞車：商業幹線十萬名通勤者正在高空懸停排隊！"
+          };
+          document.getElementById("canvasCrisisText").textContent = msgMap[state.crisis];
+        } else {
+          crisisBanner.classList.add("hidden");
+          clearCrisisBtn.classList.add("hidden");
+        }
+
+        renderRegionButtons();
+        renderNewsTicker();
+        renderDashboardMetrics();
+        syncStateToUrl();
+      }
+
+      // ==========================================
+      // 5. SHARE MODAL, QR CODE, COPY & EXPORT
+      // ==========================================
+      function showToast(message, icon = "✅") {
+        const banner = document.getElementById("toastBanner");
+        document.getElementById("toastMessage").textContent = message;
+        document.getElementById("toastIcon").textContent = icon;
+        banner.classList.remove("opacity-0");
+        clearTimeout(banner._timer);
+        banner._timer = setTimeout(() => {
+          banner.classList.add("opacity-0");
+        }, 2800);
+      }
+
+      function copyTextToClipboard(text) {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = text;
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand("copy");
+          showToast("已成功複製分享連結！可直接貼給朋友開啟", "🔗");
+        } catch (err) {
+          showToast("請手動選取網址框內的連結複製", "ℹ️");
+        }
+        document.body.removeChild(tempInput);
+      }
+
+      function drawDeterministicQrCode(text) {
+        const qrCanvas = document.getElementById("qrCanvas");
+        if (!qrCanvas) return;
+        const qctx = qrCanvas.getContext("2d");
+        const size = 110;
+        const modules = 21;
+        const cell = size / modules;
+
+        qctx.fillStyle = "#ffffff";
+        qctx.fillRect(0, 0, size, size);
+        qctx.fillStyle = "#0f172a";
+
+        // Simple hash seed from URL string
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          hash ^= text.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+
+        const isFinder = (r, c) => {
+          return (
+            (r < 7 && c < 7) ||
+            (r < 7 && c >= modules - 7) ||
+            (r >= modules - 7 && c < 7)
+          );
+        };
+
+        for (let r = 0; r < modules; r++) {
+          for (let c = 0; c < modules; c++) {
+            if (isFinder(r, c)) {
+              const localR = r >= modules - 7 ? r - (modules - 7) : r;
+              const localC = c >= modules - 7 ? c - (modules - 7) : c;
+              const border = localR === 0 || localR === 6 || localC === 0 || localC === 6;
+              const center = localR >= 2 && localR <= 4 && localC >= 2 && localC <= 4;
+              if (border || center) {
+                qctx.fillRect(c * cell, r * cell, cell, cell);
+              }
+            } else {
+              const bit = ((hash >>> ((r * 7 + c * 13) % 24)) ^ (r * 31 + c * 17)) & 1;
+              if (bit === 1) {
+                qctx.fillRect(c * cell, r * cell, cell, cell);
+              }
+            }
+          }
+        }
+      }
+
+      function openShareModal() {
+        const modal = document.getElementById("shareModal");
+        modal.classList.remove("hidden");
+        refreshShareModalContent();
+      }
+
+      function refreshShareModalContent() {
+        const shareUrl = getShareableUrl(state.shareMode);
+        document.getElementById("shareUrlInput").value = shareUrl;
+        drawDeterministicQrCode(shareUrl);
+
+        const btnWorld = document.getElementById("shareModeWorldline");
+        const btnHome = document.getElementById("shareModeHome");
+        if (state.shareMode === "worldline") {
+          btnWorld.className = "py-2 px-3 rounded-lg text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/40 transition";
+          btnHome.className = "py-2 px-3 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition";
+        } else {
+          btnHome.className = "py-2 px-3 rounded-lg text-xs font-bold bg-sky-500/25 text-sky-200 border border-sky-400/40 transition";
+          btnWorld.className = "py-2 px-3 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition";
+        }
+
+        const envBox = document.getElementById("shareEnvNotice");
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+          envBox.innerHTML = "✅ <strong>已偵測到公開線上網址：</strong>任何人點開此連結都能自由操作模擬器，且無法修改你的網站原始碼。";
+          envBox.className = "p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200 leading-relaxed";
+        } else {
+          envBox.innerHTML = "ℹ️ <strong>目前為本機預覽模式：</strong>上傳至 GitHub Pages 後，此處會自動顯示公開分享網址。";
+          envBox.className = "p-3 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs text-amber-200 leading-relaxed";
+        }
+      }
+
+      function exportSimulationReport() {
+        const regObj = REGIONS[state.region];
+        const mechObj = MECHANISMS[state.mechanism];
+        const eraObj = ERAS[state.era];
+        const shareUrl = getShareableUrl("worldline");
+
+        const reportText = [
+          "==========================================",
+          "不只中國人能飛 (PROJECT SKYBOUND) — 世界線觀測報告",
+          "==========================================",
+          `觀測時間：${new Date().toLocaleString("zh-TW")}`,
+          `模擬地區：${regObj.flag} ${regObj.shortName}`,
+          `飛行機制：${mechObj.name}（${mechObj.short}）`,
+          `飛行人口普及率：${state.adoption}%`,
+          `最高空域上限：${state.ceiling} 公尺`,
+          `演進時間軸：${eraObj.label}`,
+          `當前危機狀態：${state.crisis ? regObj.crisisTitle : "無（常態運行）"}`,
+          "",
+          "在地空域文化觀察：",
+          regObj.cultureNote,
+          "",
+          "世界線重現連結：",
+          shareUrl,
+          "=========================================="
+        ].join("\n");
+
+        const blob = new Blob([reportText], { type: "text/plain;charset=utf-8" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `不只中國人能飛_${regObj.shortName}_推演報告.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast("已匯出世界線推演報告 (.txt)", "📥");
+      }
+
+      // ==========================================
+      // 6. EVENT LISTENERS & INITIALIZATION
+      // ==========================================
+      function bindEvents() {
+        // Layer Toggles
+        document.querySelectorAll(".layer-toggle").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.getAttribute("data-layer");
+            state.layers[key] = !state.layers[key];
+            if (state.layers[key]) {
+              btn.classList.remove("opacity-45", "bg-slate-900", "border-slate-700", "text-slate-400");
+            } else {
+              btn.classList.add("opacity-45", "bg-slate-900", "border-slate-700", "text-slate-400");
+            }
+          });
+        });
+
+        // Canvas Click & Touch Telemetry Inspection
+        canvas.addEventListener("click", (e) => {
+          handleCanvasPointer(e.clientX, e.clientY);
+        });
+
+        document.getElementById("closeTelemetryBtn").addEventListener("click", () => {
+          selectedFlyer = null;
+          document.getElementById("telemetryCard").classList.add("hidden");
+        });
+
+        // Crisis Buttons
+        document.querySelectorAll(".crisis-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cType = btn.getAttribute("data-crisis");
+            state.crisis = state.crisis === cType ? null : cType;
+            updateAllUI();
+          });
+        });
+
+        document.getElementById("btnClearCrisis").addEventListener("click", () => {
+          state.crisis = null;
+          updateAllUI();
+        });
+
+        // Mechanism Selection
+        document.querySelectorAll(".mech-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            state.mechanism = card.getAttribute("data-mech");
+            updateAllUI();
+          });
+        });
+
+        // Sliders
+        document.getElementById("adoptionSlider").addEventListener("input", (e) => {
+          state.adoption = parseInt(e.target.value, 10);
+          syncFlyerPopulation();
+          updateAllUI();
+        });
+
+        document.getElementById("ceilingSlider").addEventListener("input", (e) => {
+          state.ceiling = parseInt(e.target.value, 10);
+          syncFlyerPopulation();
+          updateAllUI();
+        });
+
+        // Era Selection
+        document.querySelectorAll(".era-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            state.era = card.getAttribute("data-era");
+            updateAllUI();
+          });
+        });
+
+        // Share, Copy & Export Triggers
+        ["btnTopShare", "btnBottomShare"].forEach((id) => {
+          document.getElementById(id).addEventListener("click", openShareModal);
+        });
+
+        ["btnTopCopy", "btnBottomCopy"].forEach((id) => {
+          document.getElementById(id).addEventListener("click", () => {
+            copyTextToClipboard(getShareableUrl("worldline"));
+          });
+        });
+
+        ["btnTopExport", "btnBottomExport"].forEach((id) => {
+          document.getElementById(id).addEventListener("click", exportSimulationReport);
+        });
+
+        // Modal Controls
+        document.getElementById("closeShareModalBtn").addEventListener("click", () => {
+          document.getElementById("shareModal").classList.add("hidden");
+        });
+
+        document.getElementById("shareModal").addEventListener("click", (e) => {
+          if (e.target.id === "shareModal") {
+            document.getElementById("shareModal").classList.add("hidden");
+          }
+        });
+
+        document.getElementById("shareModeWorldline").addEventListener("click", () => {
+          state.shareMode = "worldline";
+          refreshShareModalContent();
+        });
+
+        document.getElementById("shareModeHome").addEventListener("click", () => {
+          state.shareMode = "home";
+          refreshShareModalContent();
+        });
+
+        document.getElementById("btnModalCopyUrl").addEventListener("click", () => {
+          copyTextToClipboard(document.getElementById("shareUrlInput").value);
+        });
+
+        // Social Share Buttons
+        document.querySelectorAll(".social-share-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const platform = btn.getAttribute("data-social");
+            const url = document.getElementById("shareUrlInput").value;
+            const shareText = `來體驗「不只中國人能飛」立體文明模擬器！看看當人類學會飛行後，${REGIONS[state.region].shortName}會變成什麼樣子：`;
+
+            if (platform === "native" && navigator.share) {
+              navigator.share({ title: "不只中國人能飛", text: shareText, url }).catch(() => {});
+              return;
+            }
+
+            const encodedUrl = encodeURIComponent(url);
+            const encodedText = encodeURIComponent(shareText);
+            let target = "";
+
+            if (platform === "line") {
+              target = `https://social-plugins.line.me/lineit/share?url=${encodedUrl}`;
+            } else if (platform === "facebook") {
+              target = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+            } else if (platform === "x") {
+              target = `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`;
+            } else {
+              copyTextToClipboard(url);
+              return;
+            }
+
+            window.open(target, "_blank", "noopener,noreferrer");
+          });
+        });
+      }
+
+      function initApp() {
+        canvas = document.getElementById("skyCanvas");
+        canvasWrapper = document.getElementById("canvasWrapper");
+        if (!canvas || !canvasWrapper) return;
+        ctx = canvas.getContext("2d");
+
+        loadStateFromUrl();
+        bindEvents();
+        updateAllUI();
+        rebuildCityGeometry();
+        updateCanvasDimensions();
+
+        if (typeof ResizeObserver !== "undefined") {
+          const ro = new ResizeObserver(() => updateCanvasDimensions());
+          ro.observe(canvasWrapper);
+        }
+        window.addEventListener("resize", updateCanvasDimensions);
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
